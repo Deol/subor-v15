@@ -1,0 +1,16 @@
+  0 0x00000  6.49 23.7  True   False     1  54  VECT audio-ish
+  1 0x08000  0.05 34.2  True   False     3  38  VECT audio-ish
+  2 0x10000  6.95  8.3  False  False     0  19  audio-ish
+  3 0x18000  6.83  8.5  False  False     0  19  audio-ish
+  4 0x20000  5.32 12.9  False  False     0   0  
+  5 0x28000  5.87  7.0  False  False     0   0  
+  6 0x30000  6.06  6.8  False  False     0   0  
+  7 0x38000  5.88 11.0  False  False     0   0  
+  8 0x40000  6.60  1.6  False  False     0   0  RESET-prologue?
+  9 0x48000  6.39 35.2  True   False     3  15  VECT audio-ish
+ 10 0x50000  6.73  5.9  False  True      3  60  audio-ish
+ 11 0x58000  7.14 19.1  True   False     2  15  VECT audio-ish
+ 12 0x60000  5.93 20.4  False  False    11  12  launcher-ish audio-ish
+ 13 0x68000  6.90  6.0  False  True      5   7  launcher-ish
+ 14 0x70000  6.70 18.6  True   True      2  27  VECT audio-ish
+ 15 0x78000  6.93 11.8  False  True      0   0  

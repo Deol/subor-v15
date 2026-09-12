@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Subor V15.0 Player</title>
+<style>
+  body { margin:0; background:#111; color:#ccc; font:13px/1.5 -apple-system, monospace; }
+  #bar { padding:6px 12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #bar a { color:#7fd; text-decoration:none; }
+  #game { width:100%; height:calc(100vh - 40px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <b>Subor V15</b>
+  <span>ROM:</span>
+  <a href="/?core=nestopia&rom=roms/v15_original.nes">original·nestopia</a>
+  <a href="/?core=fceumm&rom=roms/v15_original.nes">original·fceumm</a>
+  <a href="/?core=nestopia&rom=roms/v15_m182.nes">m182·nestopia</a>
+  <a href="/?core=nestopia&rom=roms/v15_m96.nes">m96·nestopia</a>
+  <span id="rom"></span>
+</div>
+<div id="game"></div>
+<script>
+  // 强制 WebGL 保留绘制缓冲：toDataURL 每帧可用（截帧依赖）
+  const __origGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+    if (/webgl/i.test(type)) attrs = Object.assign({}, attrs || {}, { preserveDrawingBuffer: true });
+    return __origGetContext.call(this, type, attrs);
+  };
+</script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const rom = params.get('rom') || 'roms/v15_original.nes';
+  const core = params.get('core') || 'nestopia';
+  const board = params.get('board');
+  document.getElementById('rom').textContent = core + ' / ' + rom + (board ? ' / board=' + board : '');
+  EJS_player = "#game";
+  EJS_core = core;
+  if (board) EJS_defaultOptions = { board: board, 'core-boards': board };
+  EJS_gameUrl = rom;
+  EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+  EJS_startOnLoaded = true;
+  EJS_onGameStart = async () => {
+    const c = document.querySelector('#game canvas') || document.querySelector('canvas');
+    let rec = null, chunks = [];
+    window.__rec = {
+      canvas: c,
+      frame: () => c ? c.toDataURL('image/png') : null,
+      videoStart(fps = 60) {
+        chunks = [];
+        const stream = c.captureStream(fps);
+        rec = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 8_000_000 });
+        rec.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
+        rec.start(500);
+        return 'recording';
+      },
+      async videoStop() {
+        if (!rec) return null;
+        rec.stop();
+        await new Promise(r => rec.onstop = r);
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        return await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+      },
+      // 注入玩家输入：优先走 EJS 手柄接口，失败则用真实键盘事件
+      button(name, down) {
+        const keymap = { a:'x', b:'z', select:'s', start:'Enter', up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight' };
+        const k = keymap[name] || name;
+        const type = down ? 'keydown' : 'keyup';
+        window.dispatchEvent(new KeyboardEvent(type, { key:k, code:'Key'+k.toUpperCase(), bubbles:true }));
+        document.dispatchEvent(new KeyboardEvent(type, { key:k, code:'Key'+k.toUpperCase(), bubbles:true }));
+        c && c.dispatchEvent(new KeyboardEvent(type, { key:k, bubbles:true }));
+      }
+    };
+  };
+</script>
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>

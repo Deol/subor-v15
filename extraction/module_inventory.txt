@@ -1,0 +1,5 @@
+bank 1  NMI $F68C  RST $F8C0  IRQ $F8C4  prologue=False
+bank 3  NMI $FF71  RST $B3A7  IRQ $FF70  prologue=False
+bank 19  NMI $E6C8  RST $A000  IRQ $E732  prologue=False
+bank 23  NMI $FB7F  RST $8000  IRQ $FBF4  prologue=False
+bank 29  NMI $8000  RST $8003  IRQ $FFF8  prologue=False
